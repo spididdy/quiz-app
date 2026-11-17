@@ -1,0 +1,26 @@
+@extends('game.layout')
+
+@section('content')
+    <h2>Kategoria: {{ $categoryName }}</h2>
+    <p>Pytanie nr {{ $questionNumber }} z {{ count($prizes) }} — gramy o: <strong>{{ $currentPrize }}</strong></p>
+
+    <div style="background: #0b132b; padding: 15px; border-radius: 6px; margin: 20px 0;">
+        <h3>{{ $question['text'] }}</h3>
+    </div>
+
+    @foreach ($question['answers'] as $letter => $answerText)
+        <a href="{{ route('game.result', ['id' => $categoryId]) }}" class="answer-box">
+            <strong>{{ $letter }}:</strong> {{ $answerText }}
+        </a>
+    @endforeach
+
+    <hr style="border-color: #3a506b; margin: 25px 0;">
+    <h4>Drabinka nagród:</h4>
+    <ul>
+        @foreach ($prizes as $step => $prize)
+            <li class="{{ $step === $questionNumber ? 'prize-active' : '' }}">
+                Pytanie {{ $step }}: {{ $prize }}
+            </li>
+        @endforeach
+    </ul>
+@endsection
