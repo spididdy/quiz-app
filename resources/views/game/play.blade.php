@@ -1,15 +1,19 @@
 @extends('game.layout')
 
 @section('content')
-    <h2>Kategoria: {{ $categoryName }}</h2>
+    <h2>Kategoria: {{ $category->name }}</h2>
     <p>Pytanie nr {{ $questionNumber }} z {{ count($prizes) }} — gramy o: <strong>{{ $currentPrize }}</strong></p>
 
     <div style="background: #0b132b; padding: 15px; border-radius: 6px; margin: 20px 0;">
-        <h3>{{ $question['text'] }}</h3>
+        <h3>{{ $question->content }}</h3>
     </div>
 
-    @foreach ($question['answers'] as $letter => $answerText)
-        <a href="{{ route('game.result', ['id' => $categoryId]) }}" class="answer-box">
+    @php
+        $answers = ['A' => $question->option_a, 'B' => $question->option_b, 'C' => $question->option_c, 'D' => $question->option_d];
+    @endphp
+
+    @foreach ($answers as $letter => $answerText)
+        <a href="{{ route('game.result', ['id' => $category->id]) }}" class="answer-box">
             <strong>{{ $letter }}:</strong> {{ $answerText }}
         </a>
     @endforeach
