@@ -4,11 +4,15 @@ use App\Http\Controllers\GameController;
 use App\Http\Middleware\CheckCategoryAccess;
 use Illuminate\Support\Facades\Route;
 
-// Trasy aplikacji podpięte pod GameController oraz middleware
+// Trasy aplikacji quizowej z obsługą formularzy POST
 Route::get('/', [GameController::class, 'home'])->name('home');
 Route::get('/kategorie', [GameController::class, 'categories'])->name('categories.index');
 
+Route::get('/pytania/dodaj', [GameController::class, 'createQuestion'])->name('questions.create');
+Route::post('/pytania/dodaj', [GameController::class, 'storeQuestion'])->name('questions.store');
+
 Route::middleware([CheckCategoryAccess::class])->group(function () {
-    Route::get('/gra/{id}', [GameController::class, 'play'])->name('game.play');
     Route::get('/gra/{id}/wynik', [GameController::class, 'result'])->name('game.result');
+    Route::get('/gra/{id}/{level?}', [GameController::class, 'play'])->name('game.play');
+    Route::post('/gra/{id}/{level}/odpowiedz', [GameController::class, 'checkAnswer'])->name('game.answer');
 });

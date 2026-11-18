@@ -12,11 +12,15 @@
         $answers = ['A' => $question->option_a, 'B' => $question->option_b, 'C' => $question->option_c, 'D' => $question->option_d];
     @endphp
 
-    @foreach ($answers as $letter => $answerText)
-        <a href="{{ route('game.result', ['id' => $category->id]) }}" class="answer-box">
-            <strong>{{ $letter }}:</strong> {{ $answerText }}
-        </a>
-    @endforeach
+    <form method="POST" action="{{ route('game.answer', ['id' => $category->id, 'level' => $questionNumber]) }}">
+        @csrf
+        <input type="hidden" name="question_id" value="{{ $question->id }}">
+        @foreach ($answers as $letter => $answerText)
+            <button type="submit" name="answer" value="{{ $letter }}" class="answer-box">
+                <strong>{{ $letter }}:</strong> {{ $answerText }}
+            </button>
+        @endforeach
+    </form>
 
     <hr style="border-color: #3a506b; margin: 25px 0;">
     <h4>Drabinka nagród:</h4>

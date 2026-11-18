@@ -3,10 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Question;
+use Illuminate\Http\Request;
 
 class GameController extends Controller
 {
-    // Pobieranie kategorii i pytań z bazy za pomocą modeli Eloquent
+    private array $prizes = [1 => '1 000 zł', 2 => '5 000 zł', 3 => '40 000 zł', 4 => '250 000 zł', 5 => '1 000 000 zł'];
+
+    // Obsługa rozgrywki, sprawdzania odpowiedzi oraz formularza dodawania pytań
     public function home()
     {
         return view('game.home');
@@ -14,29 +18,76 @@ class GameController extends Controller
 
     public function categories()
     {
-        return view('game.categories', [
-            'categories' => Category::all(),
-        ]);
+        return view('game.categories', ['categories' => Category::all()]);
     }
 
-    public function play(string $id)
+    public function play(string $id, int $level = 1)
     {
-        $prizes = [1 => '1 000 zł', 2 => '5 000 zł', 3 => '40 000 zł', 4 => '250 000 zł', 5 => '1 000 000 zł'];
         $category = Category::with('questions')->findOrFail($id);
-        $question = $category->questions->where('level', 1)->first();
+        $question = $category->questions()->where('level', $level)->latest('id')->first();
+
+        if (!$question) {
+            return redirect()->route('game.result', ['id' => $id])->with(['won' => true, 'prize' => $this->prizes[$level - 1] ?? '0 zł']);
+        }
 
         return view('game.play', [
             'category' => $category,
             'question' => $question,
-            'questionNumber' => 1,
-            'currentPrize' => $prizes[1],
-            'prizes' => $prizes,
+            'questionNumber' => $level,
+            'currentPrize' => $this->prizes[$level],
+            'prizes' => $this->prizes,
         ]);
+    }
+
+    public function checkAnswer(Request $request, string $id, int $level)
+    {
+        $validated = $request->validate([
+            'question_id' => 'required|exists:questions,id',
+            'answer' => 'required|in:A,B,C,D',
+        ]);
+
+        $question = Question::findOrFail($validated['question_id']);
+
+        if ($validated['answer'] !== $question->correct_answer) {
+            return redirect()->route('game.result', ['id' => $id])->with(['won' => false, 'prize' => '0 zł']);
+        }
+
+        if ($level >= count($this->prizes)) {
+            return redirect()->route('game.result', ['id' => $id])->with(['won' => true, 'prize' => $this->prizes[$level]]);
+        }
+
+        return redirect()->route('game.play', ['id' => $id, 'level' => $level + 1]);
     }
 
     public function result(string $id)
     {
-        $category = Category::findOrFail($id);
-        return "<h1>Koniec gry ({$category->name})</h1><p>Twoja wygrana: 1 000 zł</p><p><a href='/kategorie'>Wróć do kategorii</a></p>";
+        return view('game.result', [
+            'category' => Category::findOrFail($id),
+            'won' => session('won', false),
+            'prize' => session('prize', '0 zł'),
+        ]);
+    }
+
+    public function createQuestion()
+    {
+        return view('game.create_question', ['categories' => Category::all()]);
+    }
+
+    public function storeQuestion(Request $request)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'level' => 'required|integer|min:1|max:5',
+            'content' => 'required|string|min:3|max:255',
+            'option_a' => 'required|string|max:255',
+            'option_b' => 'required|string|max:255',
+            'option_c' => 'required|string|max:255',
+            'option_d' => 'required|string|max:255',
+            'correct_answer' => 'required|in:A,B,C,D',
+        ]);
+
+        Question::create($validated);
+
+        return redirect()->route('categories.index')->with('success', 'Nowe pytanie zostało dodane do bazy!');
     }
 }
