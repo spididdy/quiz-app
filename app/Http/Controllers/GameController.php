@@ -24,7 +24,7 @@ class GameController extends Controller
     public function play(string $id, int $level = 1)
     {
         $category = Category::with('questions')->findOrFail($id);
-        $question = $category->questions()->where('level', $level)->latest('id')->first();
+        $question = $category->questions()->where('level', $level)->inRandomOrder()->first();
 
         if (!$question) {
             return redirect()->route('game.result', ['id' => $id])->with(['won' => true, 'prize' => $this->prizes[$level - 1] ?? '0 zł']);
@@ -78,12 +78,18 @@ class GameController extends Controller
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,id',
             'level' => 'required|integer|min:1|max:5',
-            'content' => 'required|string|min:3|max:255',
+            'content' => 'required|string|max:255',
             'option_a' => 'required|string|max:255',
             'option_b' => 'required|string|max:255',
             'option_c' => 'required|string|max:255',
             'option_d' => 'required|string|max:255',
             'correct_answer' => 'required|in:A,B,C,D',
+        ], [
+            'content.required' => 'Treść pytania jest wymagana.',
+            'option_a.required' => 'Odpowiedź A jest wymagana.',
+            'option_b.required' => 'Odpowiedź B jest wymagana.',
+            'option_c.required' => 'Odpowiedź C jest wymagana.',
+            'option_d.required' => 'Odpowiedź D jest wymagana.',
         ]);
 
         Question::create($validated);
@@ -92,8 +98,13 @@ class GameController extends Controller
     }
     public function manageQuestions()
     {
-        $questions = Question::with('category')->orderByDesc('id')->get();
-        return view('game.manage_questions', compact('questions'));
+        $categories = Category::with(['questions' => function ($query) {
+            $query->orderBy('level')->orderByDesc('id');
+        }])->get();
+
+        $totalQuestions = $categories->sum(fn ($cat) => $cat->questions->count());
+
+        return view('game.manage_questions', compact('categories', 'totalQuestions'));
     }
 
     public function editQuestion($id)
@@ -110,12 +121,18 @@ class GameController extends Controller
         $validated = $request->validate([
             'category_id' => 'required|exists:categories,id',
             'level' => 'required|integer|min:1|max:5',
-            'content' => 'required|string|min:3|max:255',
+            'content' => 'required|string|max:255',
             'option_a' => 'required|string|max:255',
             'option_b' => 'required|string|max:255',
             'option_c' => 'required|string|max:255',
             'option_d' => 'required|string|max:255',
             'correct_answer' => 'required|in:A,B,C,D',
+        ], [
+            'content.required' => 'Treść pytania jest wymagana.',
+            'option_a.required' => 'Odpowiedź A jest wymagana.',
+            'option_b.required' => 'Odpowiedź B jest wymagana.',
+            'option_c.required' => 'Odpowiedź C jest wymagana.',
+            'option_d.required' => 'Odpowiedź D jest wymagana.',
         ]);
 
         $question->update($validated);

@@ -27,10 +27,22 @@
     <hr style="border-color: #3a506b; margin: 25px 0;">
     <h4>Drabinka nagród:</h4>
     <ul>
+        <hr style="border-color: rgba(243, 156, 18, 0.25); margin: 25px 0;">
+    <h4 style="text-align: center; margin-bottom: 12px; color: #cbd5e1;">Drabinka nagród:</h4>
+    <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
         @foreach ($prizes as $step => $prize)
-            <li class="{{ $step === $questionNumber ? 'prize-active' : '' }}">
-                Pytanie {{ $step }}: {{ $prize }}
-            </li>
+            <div style="
+                padding: 8px 14px;
+                border-radius: 20px;
+                font-size: 0.9rem;
+                border: 1px solid {{ $step === $questionNumber ? '#f39c12' : 'rgba(58, 80, 107, 0.8)' }};
+                background: {{ $step === $questionNumber ? '#f39c12' : 'rgba(11, 19, 43, 0.85)' }};
+                color: {{ $step === $questionNumber ? '#0b132b' : '#cbd5e1' }};
+                font-weight: {{ $step === $questionNumber ? '700' : '400' }};
+            ">
+                {{ $step }}. {{ $prize }}
+            </div>
         @endforeach
+    </div>
     </ul>
 @endsection

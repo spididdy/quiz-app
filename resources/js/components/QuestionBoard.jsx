@@ -83,12 +83,14 @@ export default function QuestionBoard({
             <div
                 style={{
                     marginBottom: '20px',
-                    padding: '12px',
-                    background: '#0b132b',
-                    borderRadius: '6px',
+                    padding: '14px',
+                    background: 'rgba(11, 19, 43, 0.85)',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(58, 80, 107, 0.6)',
+                    textAlign: 'center',
                 }}
             >
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
                     <button
                         type="button"
                         className="btn"
@@ -109,24 +111,18 @@ export default function QuestionBoard({
                     </button>
                 </div>
                 {hint && (
-                    <p style={{ color: '#f39c12', marginTop: '10px', marginBottom: 0 }}>
+                    <p style={{ color: '#fbbf24', marginTop: '12px', marginBottom: 0, fontWeight: 500 }}>
                         {hint}
                     </p>
                 )}
             </div>
 
-            <div
-                style={{
-                    background: '#0b132b',
-                    padding: '15px',
-                    borderRadius: '6px',
-                    margin: '20px 0',
-                }}
-            >
+            <form method="POST" action={actionUrl}>
+                <div className="question-box">
                 <h3>{questionContent}</h3>
             </div>
 
-            <form method="POST" action={actionUrl}>
+            <form method="POST" action={actionUrl} className="answers-grid">
                 <input type="hidden" name="_token" value={csrfToken} />
                 <input type="hidden" name="question_id" value={questionId} />
 
@@ -142,10 +138,11 @@ export default function QuestionBoard({
                             value={letter}
                             className="answer-box"
                         >
-                            <strong>{letter}:</strong> {answerText}
+                            <span className="answer-letter">{letter}:</span> {answerText}
                         </button>
                     );
                 })}
+            </form>
             </form>
         </div>
     );

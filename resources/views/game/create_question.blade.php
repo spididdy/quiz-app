@@ -38,7 +38,7 @@
 
         <div class="form-group">
             <label>Treść pytania:</label>
-            <input type="text" name="content" value="{{ old('content') }}" placeholder="Wpisz treść pytania (min. 5 znaków)">
+            <input type="text" name="content" value="{{ old('content') }}" placeholder="Wpisz treść pytania">
         </div>
 
         <div class="form-group"><label>Odpowiedź A:</label><input type="text" name="option_a" value="{{ old('option_a') }}"></div>
