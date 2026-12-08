@@ -18,6 +18,9 @@
         .alert-error { background: #7f1d1d; border: 1px solid #ef4444; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
         .alert-success { background: #14532d; border: 1px solid #22c55e; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
     </style>
+
+    @viteReactRefresh
+    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
 </head>
 <body>
     <div class="container">
@@ -25,6 +28,7 @@
             <a href="{{ route('home') }}">Strona główna</a>
             <a href="{{ route('categories.index') }}">Kategorie</a>
             <a href="{{ route('questions.create') }}">+ Dodaj pytanie</a>
+            <a href="{{ route('questions.index') }}">Baza pytań</a>
         </nav>
 
         @if (session('success'))

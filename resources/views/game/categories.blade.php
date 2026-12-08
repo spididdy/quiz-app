@@ -1,11 +1,8 @@
 @extends('game.layout')
 
 @section('content')
-    <h1>Wybierz kategorię quizu</h1>
+    <h2>Wybierz kategorię pytań</h2>
+    <p>Kliknij wybraną dziedzinę, aby rozpocząć grę o milion:</p>
 
-    @foreach ($categories as $category)
-        <a href="{{ route('game.play', ['id' => $category->id]) }}" class="answer-box">
-            <strong>{{ $category->name }}</strong> — {{ $category->description }}
-        </a>
-    @endforeach
+    <div id="react-categories" data-categories='@json($categories)'></div>
 @endsection

@@ -4,23 +4,25 @@
     <h2>Kategoria: {{ $category->name }}</h2>
     <p>Pytanie nr {{ $questionNumber }} z {{ count($prizes) }} — gramy o: <strong>{{ $currentPrize }}</strong></p>
 
-    <div style="background: #0b132b; padding: 15px; border-radius: 6px; margin: 20px 0;">
-        <h3>{{ $question->content }}</h3>
-    </div>
-
     @php
-        $answers = ['A' => $question->option_a, 'B' => $question->option_b, 'C' => $question->option_c, 'D' => $question->option_d];
+        $boardProps = [
+            'categoryId' => $category->id,
+            'level' => $questionNumber,
+            'questionId' => $question->id,
+            'questionContent' => $question->content,
+            'answers' => [
+                'A' => $question->option_a,
+                'B' => $question->option_b,
+                'C' => $question->option_c,
+                'D' => $question->option_d,
+            ],
+            'correctAnswer' => $question->correct_answer,
+            'actionUrl' => route('game.answer', ['id' => $category->id, 'level' => $questionNumber]),
+            'csrfToken' => csrf_token(),
+        ];
     @endphp
 
-    <form method="POST" action="{{ route('game.answer', ['id' => $category->id, 'level' => $questionNumber]) }}">
-        @csrf
-        <input type="hidden" name="question_id" value="{{ $question->id }}">
-        @foreach ($answers as $letter => $answerText)
-            <button type="submit" name="answer" value="{{ $letter }}" class="answer-box">
-                <strong>{{ $letter }}:</strong> {{ $answerText }}
-            </button>
-        @endforeach
-    </form>
+    <div id="react-question-board" data-props='@json($boardProps)'></div>
 
     <hr style="border-color: #3a506b; margin: 25px 0;">
     <h4>Drabinka nagród:</h4>

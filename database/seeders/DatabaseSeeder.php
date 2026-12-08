@@ -21,6 +21,16 @@ class DatabaseSeeder extends Seeder
             'description' => 'Klasyczne pytania z historii, geografii i nauki.',
         ]);
 
+        $geo = Category::create([
+            'name' => 'Geografia',
+            'description' => 'Stolice, rzeki, góry i ciekawostki ze świata.',
+        ]);
+
+        $kino = Category::create([
+            'name' => 'Kino i Seriale',
+            'description' => 'Klasyki filmowe, reżyserzy i kultowe produkcje.',
+        ]);
+
         $questions = [
             [$it->id, 1, 'Który protokół odpowiada za bezpieczne szyfrowanie ruchu WWW?', 'FTP', 'HTTP', 'HTTPS', 'SMTP', 'C'],
             [$it->id, 2, 'Co oznacza skrót SQL?', 'Structured Query Language', 'Simple Quick Logic', 'System Quality Layer', 'Server Query Link', 'A'],
@@ -33,6 +43,18 @@ class DatabaseSeeder extends Seeder
             [$general->id, 3, 'W którym roku uchwalono Konstytucję 3 maja?', '1791', '1772', '1795', '1815', 'A'],
             [$general->id, 4, 'Jaki symbol chemiczny ma złoto?', 'Ag', 'Fe', 'Au', 'Pb', 'C'],
             [$general->id, 5, 'Który ocean jest największy na Ziemi?', 'Atlantycki', 'Indyjski', 'Arktyczny', 'Spokojny', 'D'],
+
+            [$geo->id, 1, 'Jaka jest stolica Norwegii?', 'Sztokholm', 'Oslo', 'Helsinki', 'Kopenhaga', 'B'],
+            [$geo->id, 2, 'Przez ile państw przepływa Dunaj?', '6', '8', '10', '12', 'C'],
+            [$geo->id, 3, 'Które jezioro jest najgłębsze na świecie?', 'Bajkał', 'Tanganika', 'Morze Kaspijskie', 'Jezioro Górne', 'A'],
+            [$geo->id, 4, 'Na jakim kontynencie leży pustynia Atakama?', 'Afryka', 'Azja', 'Australia', 'Ameryka Południowa', 'D'],
+            [$geo->id, 5, 'Które państwo ma najwięcej stref czasowych (wliczając terytoria zamorskie)?', 'Rosja', 'USA', 'Francja', 'Wielka Brytania', 'C'],
+
+            [$kino->id, 1, 'Kto wyreżyserował film „Incepcja”?', 'Steven Spielberg', 'Christopher Nolan', 'Quentin Tarantino', 'Martin Scorsese', 'B'],
+            [$kino->id, 2, 'Jak nazywa się fikcyjne miasto, w którym działa Batman?', 'Metropolis', 'Star City', 'Gotham City', 'Central City', 'C'],
+            [$kino->id, 3, 'Który aktor wcielił się w postać Waltera White’a w „Breaking Bad”?', 'Bryan Cranston', 'Aaron Paul', 'Bob Odenkirk', 'Giancarlo Esposito', 'A'],
+            [$kino->id, 4, 'W którym roku odbyła się premiera pierwszego filmu z serii „Matrix”?', '1997', '1999', '2001', '2003', 'B'],
+            [$kino->id, 5, 'Który film jako pierwszy w historii zdobył Oscara za najlepszy film nieanglojęzyczny i najlepszy film jednocześnie?', 'Roma', 'Życie jest piękne', 'Parasite', 'Amour', 'C'],
         ];
 
         foreach ($questions as $q) {

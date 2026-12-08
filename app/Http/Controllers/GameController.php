@@ -90,4 +90,44 @@ class GameController extends Controller
 
         return redirect()->route('categories.index')->with('success', 'Nowe pytanie zostało dodane do bazy!');
     }
+    public function manageQuestions()
+    {
+        $questions = Question::with('category')->orderByDesc('id')->get();
+        return view('game.manage_questions', compact('questions'));
+    }
+
+    public function editQuestion($id)
+    {
+        $question = Question::findOrFail($id);
+        $categories = Category::all();
+        return view('game.edit_question', compact('question', 'categories'));
+    }
+
+    public function updateQuestion(Request $request, $id)
+    {
+        $question = Question::findOrFail($id);
+
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'level' => 'required|integer|min:1|max:5',
+            'content' => 'required|string|min:3|max:255',
+            'option_a' => 'required|string|max:255',
+            'option_b' => 'required|string|max:255',
+            'option_c' => 'required|string|max:255',
+            'option_d' => 'required|string|max:255',
+            'correct_answer' => 'required|in:A,B,C,D',
+        ]);
+
+        $question->update($validated);
+
+        return redirect()->route('questions.index')->with('success', 'Pytanie zostało zaktualizowane!');
+    }
+
+    public function destroyQuestion($id)
+    {
+        $question = Question::findOrFail($id);
+        $question->delete();
+
+        return redirect()->route('questions.index')->with('success', 'Pytanie zostało usunięte z bazy!');
+    }
 }
