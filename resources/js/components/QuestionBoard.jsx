@@ -11,16 +11,7 @@ export default function QuestionBoard({
     csrfToken,
 }) {
     const storageKey = `milionerzy_lifelines_cat_${categoryId}`;
-
-    // Przy pytaniu nr 1 czyścimy zużyte koła (start nowej gry)
-    if (level === 1 && typeof window !== 'undefined') {
-        sessionStorage.removeItem(storageKey);
-    }
-
-    const savedState =
-        typeof window !== 'undefined'
-            ? JSON.parse(sessionStorage.getItem(storageKey) || '{}')
-            : {};
+    const savedState = level === 1 ? {} : JSON.parse(sessionStorage.getItem(storageKey) || '{}');
 
     const [used5050, setUsed5050] = useState(Boolean(savedState.used5050));
     const [usedAudience, setUsedAudience] = useState(Boolean(savedState.usedAudience));
@@ -28,19 +19,12 @@ export default function QuestionBoard({
     const [hint, setHint] = useState(null);
 
     useEffect(() => {
-        sessionStorage.setItem(
-            storageKey,
-            JSON.stringify({ used5050, usedAudience })
-        );
+        sessionStorage.setItem(storageKey, JSON.stringify({ used5050, usedAudience }));
     }, [used5050, usedAudience, storageKey]);
 
     const handle5050 = () => {
-        const wrongLetters = Object.keys(answers).filter(
-            (letter) => letter !== correctAnswer
-        );
-        // Losujemy 2 z 3 błędnych odpowiedzi do usunięcia
-        const shuffledWrong = [...wrongLetters].sort(() => Math.random() - 0.5);
-        const toRemove = shuffledWrong.slice(0, 2);
+        const wrongLetters = Object.keys(answers).filter((letter) => letter !== correctAnswer);
+        const toRemove = [...wrongLetters].sort(() => Math.random() - 0.5).slice(0, 2);
 
         setEliminatedLetters(toRemove);
         setUsed5050(true);
@@ -48,11 +32,7 @@ export default function QuestionBoard({
     };
 
     const handleAudience = () => {
-        const availableLetters = Object.keys(answers).filter(
-            (letter) => !eliminatedLetters.includes(letter)
-        );
-
-        // Losujemy realistyczny wynik dla poprawnej odpowiedzi (54% - 81%)
+        const availableLetters = Object.keys(answers).filter((letter) => !eliminatedLetters.includes(letter));
         const correctPct = Math.floor(Math.random() * 28) + 54;
         let remaining = 100 - correctPct;
 
@@ -70,9 +50,7 @@ export default function QuestionBoard({
         });
         results[correctAnswer] = correctPct;
 
-        const summary = availableLetters
-            .map((l) => `${l}: ${results[l]}%`)
-            .join(' | ');
+        const summary = availableLetters.map((l) => `${l}: ${results[l]}%`).join(' | ');
 
         setUsedAudience(true);
         setHint(`Wyniki głosowania publiczności — ${summary}`);
@@ -117,8 +95,7 @@ export default function QuestionBoard({
                 )}
             </div>
 
-            <form method="POST" action={actionUrl}>
-                <div className="question-box">
+            <div className="question-box">
                 <h3>{questionContent}</h3>
             </div>
 
@@ -142,7 +119,6 @@ export default function QuestionBoard({
                         </button>
                     );
                 })}
-            </form>
             </form>
         </div>
     );

@@ -9,7 +9,7 @@
             Sprawdź swoją wiedzę w 5-stopniowej rozgrywce, wykorzystaj koła ratunkowe i zawalcz o wirtualny milion złotych.
         </p>
 
-        <a href="{{ url('/kategorie') }}" class="btn" style="font-size: 1.1rem; padding: 14px 36px; border-radius: 30px;">
+        <a href="{{ route('categories.index') }}" class="btn" style="font-size: 1.1rem; padding: 14px 36px; border-radius: 30px;">
             Rozpocznij grę
         </a>
     </div>

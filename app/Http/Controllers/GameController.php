@@ -10,7 +10,6 @@ class GameController extends Controller
 {
     private array $prizes = [1 => '1 000 zł', 2 => '5 000 zł', 3 => '40 000 zł', 4 => '250 000 zł', 5 => '1 000 000 zł'];
 
-    // Obsługa rozgrywki, sprawdzania odpowiedzi oraz formularza dodawania pytań
     public function home()
     {
         return view('game.home');
@@ -23,7 +22,7 @@ class GameController extends Controller
 
     public function play(string $id, int $level = 1)
     {
-        $category = Category::with('questions')->findOrFail($id);
+        $category = Category::findOrFail($id);
         $question = $category->questions()->where('level', $level)->inRandomOrder()->first();
 
         if (!$question) {
@@ -75,33 +74,14 @@ class GameController extends Controller
 
     public function storeQuestion(Request $request)
     {
-        $validated = $request->validate([
-            'category_id' => 'required|exists:categories,id',
-            'level' => 'required|integer|min:1|max:5',
-            'content' => 'required|string|max:255',
-            'option_a' => 'required|string|max:255',
-            'option_b' => 'required|string|max:255',
-            'option_c' => 'required|string|max:255',
-            'option_d' => 'required|string|max:255',
-            'correct_answer' => 'required|in:A,B,C,D',
-        ], [
-            'content.required' => 'Treść pytania jest wymagana.',
-            'option_a.required' => 'Odpowiedź A jest wymagana.',
-            'option_b.required' => 'Odpowiedź B jest wymagana.',
-            'option_c.required' => 'Odpowiedź C jest wymagana.',
-            'option_d.required' => 'Odpowiedź D jest wymagana.',
-        ]);
-
-        Question::create($validated);
+        Question::create($this->validateQuestion($request));
 
         return redirect()->route('categories.index')->with('success', 'Nowe pytanie zostało dodane do bazy!');
     }
+
     public function manageQuestions()
     {
-        $categories = Category::with(['questions' => function ($query) {
-            $query->orderBy('level')->orderByDesc('id');
-        }])->get();
-
+        $categories = Category::with(['questions' => fn ($query) => $query->orderBy('level')->orderByDesc('id')])->get();
         $totalQuestions = $categories->sum(fn ($cat) => $cat->questions->count());
 
         return view('game.manage_questions', compact('categories', 'totalQuestions'));
@@ -109,16 +89,26 @@ class GameController extends Controller
 
     public function editQuestion($id)
     {
-        $question = Question::findOrFail($id);
-        $categories = Category::all();
-        return view('game.edit_question', compact('question', 'categories'));
+        return view('game.edit_question', ['question' => Question::findOrFail($id), 'categories' => Category::all()]);
     }
 
     public function updateQuestion(Request $request, $id)
     {
-        $question = Question::findOrFail($id);
+        Question::findOrFail($id)->update($this->validateQuestion($request));
 
-        $validated = $request->validate([
+        return redirect()->route('questions.index')->with('success', 'Pytanie zostało zaktualizowane!');
+    }
+
+    public function destroyQuestion($id)
+    {
+        Question::findOrFail($id)->delete();
+
+        return redirect()->route('questions.index')->with('success', 'Pytanie zostało usunięte z bazy!');
+    }
+
+    private function validateQuestion(Request $request): array
+    {
+        return $request->validate([
             'category_id' => 'required|exists:categories,id',
             'level' => 'required|integer|min:1|max:5',
             'content' => 'required|string|max:255',
@@ -134,17 +124,5 @@ class GameController extends Controller
             'option_c.required' => 'Odpowiedź C jest wymagana.',
             'option_d.required' => 'Odpowiedź D jest wymagana.',
         ]);
-
-        $question->update($validated);
-
-        return redirect()->route('questions.index')->with('success', 'Pytanie zostało zaktualizowane!');
-    }
-
-    public function destroyQuestion($id)
-    {
-        $question = Question::findOrFail($id);
-        $question->delete();
-
-        return redirect()->route('questions.index')->with('success', 'Pytanie zostało usunięte z bazy!');
     }
 }

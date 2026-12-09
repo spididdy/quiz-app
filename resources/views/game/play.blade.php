@@ -24,10 +24,7 @@
 
     <div id="react-question-board" data-props='@json($boardProps)'></div>
 
-    <hr style="border-color: #3a506b; margin: 25px 0;">
-    <h4>Drabinka nagród:</h4>
-    <ul>
-        <hr style="border-color: rgba(243, 156, 18, 0.25); margin: 25px 0;">
+    <hr style="border-color: rgba(243, 156, 18, 0.25); margin: 25px 0;">
     <h4 style="text-align: center; margin-bottom: 12px; color: #cbd5e1;">Drabinka nagród:</h4>
     <div style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
         @foreach ($prizes as $step => $prize)
@@ -44,5 +41,4 @@
             </div>
         @endforeach
     </div>
-    </ul>
 @endsection

@@ -9,14 +9,9 @@
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #050814;
-            background-image: url('/images/studio-bg.svg');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
+            background: #050814 url('/images/studio-bg.svg') center / cover fixed no-repeat;
             color: #ffffff;
             margin: 0;
-            padding: 0;
             min-height: 100vh;
         }
 
@@ -89,26 +84,16 @@
             line-height: 1.4;
         }
 
+        .categories-grid,
         .answers-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 15px;
             margin-bottom: 20px;
         }
 
-        .categories-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-        }
-
         @media (max-width: 640px) {
-            .categories-grid {
-                grid-template-columns: 1fr;
-    }
-}
-
-        @media (max-width: 640px) {
+            .categories-grid,
             .answers-grid {
                 grid-template-columns: 1fr;
             }
@@ -168,7 +153,20 @@
             color: #f39c12;
             font-weight: 700;
         }
-        
+
+        .alert-error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .alert-error ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
         label {
             display: block;
             font-weight: 700;
@@ -199,7 +197,7 @@
     <div class="container">
         <nav>
             <a href="{{ url('/') }}">Strona główna</a>
-            <a href="{{ url('/kategorie') }}">Kategorie</a>
+            <a href="{{ route('categories.index') }}">Kategorie</a>
             <a href="{{ route('questions.create') }}">+ Dodaj pytanie</a>
             <a href="{{ route('questions.index') }}">Baza pytań</a>
         </nav>
